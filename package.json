@@ -1,6 +1,21 @@
 {
   "name": "after-hours",
   "version": "1.0.0",
+  "description": "A cinematic focus room with illustrated scenes, a persistent timer, and procedural ambient sound.",
+  "license": "MIT",
+  "author": "Andrew Clements",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AndrewClements84/after-hours.git"
+  },
+  "bugs": {
+    "url": "https://github.com/AndrewClements84/after-hours/issues"
+  },
+  "homepage": "https://github.com/AndrewClements84/after-hours#readme",
+  "engines": {
+    "node": ">=22.20.0"
+  },
+  "keywords": ["focus", "pomodoro", "ambient-sound", "nextjs", "react", "typescript"],
   "private": true,
   "type": "module",
   "scripts": {

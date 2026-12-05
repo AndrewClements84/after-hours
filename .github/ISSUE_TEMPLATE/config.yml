@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/AndrewClements84/after-hours/security/advisories/new
+    about: Please report vulnerabilities privately.
+  - name: Setup and contribution guide
+    url: https://github.com/AndrewClements84/after-hours/blob/main/CONTRIBUTING.md
+    about: Local setup, checks, and pull request guidelines.
