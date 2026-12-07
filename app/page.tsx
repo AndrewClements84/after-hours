@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Moon, Headphones, Volume2, VolumeX, CloudRain, Radio, Wind, Maximize2, Minimize2, History, X, Check, RotateCcw, Pause, Play, Sparkles, Coffee, Trees, Orbit } from "lucide-react";
 import { Room, type RoomName } from "@/components/room";
+import { FocusInsights } from "@/components/focus-insights";
+import { localDateKey, restoreDailyTarget, sessionsToCsv } from "@/lib/focus";
 import { Ambience, type Channel } from "@/lib/ambience";
 import { freshTimer, formatTime, pauseTimer, restoreSessions, restoreTimer, secondsLeft, startTimer, type Session, type Timer } from "@/lib/timer";
 
@@ -22,6 +24,7 @@ export default function Home() {
   const [room, setRoom] = useState<RoomName>("tokyo");
   const [motion, setMotion] = useState(true);
   const [sessions, setSessions] = useState<Session[]>([]);
+  const [dailyTarget, setDailyTarget] = useState<number | null>(null);
   const [volumes, setVolumes] = useState({ rain: 55, rumble: 28, vinyl: 18 });
   const [audioOn, setAudioOn] = useState(false);
   const [audioBusy, setAudioBusy] = useState(false);
@@ -52,6 +55,7 @@ export default function Home() {
         if (rooms.some(r => r.id === data.room)) setRoom(data.room);
         if (typeof data.motion === "boolean") setMotion(data.motion);
         setSessions(restoreSessions(data.sessions));
+        setDailyTarget(restoreDailyTarget(data.dailyTarget));
         if (data.volumes && channels.every(c => typeof data.volumes[c.id] === "number" && Number.isFinite(data.volumes[c.id]) && data.volumes[c.id] >= 0 && data.volumes[c.id] <= 100)) setVolumes(data.volumes);
       }
     } catch { setNotice("Browser storage is unavailable. This session will still work, but may not be saved."); }
@@ -66,9 +70,9 @@ export default function Home() {
 
   useEffect(() => {
     if (!ready) return;
-    try { localStorage.setItem(KEY, JSON.stringify({ timer, goal, room, sessions, volumes, motion })); }
+    try { localStorage.setItem(KEY, JSON.stringify({ timer, goal, room, sessions, volumes, motion, dailyTarget })); }
     catch { setNotice("Browser storage is full or unavailable. Your latest changes may not be saved."); }
-  }, [ready, timer, goal, room, sessions, volumes, motion]);
+  }, [ready, timer, goal, room, sessions, volumes, motion, dailyTarget]);
 
   const finish = useCallback((completed: boolean) => {
     const seconds = timer.duration - secondsLeft(timer);
@@ -107,6 +111,31 @@ export default function Home() {
     window.addEventListener("keydown", onKey); return () => window.removeEventListener("keydown", onKey);
   }, [modal, toggleTimer]);
 
+  function changeDailyTarget(minutes: number | null) {
+    setDailyTarget(minutes);
+    setNotice(minutes === null ? "Daily target turned off. Your progress is still here." : `Daily target saved: ${minutes} ${minutes === 1 ? "minute" : "minutes"}.`);
+  }
+
+  function exportSessions() {
+    let url: string | undefined;
+    let link: HTMLAnchorElement | undefined;
+    try {
+      const csv = new Blob(["\uFEFF", sessionsToCsv(sessions)], { type: "text/csv;charset=utf-8" });
+      url = URL.createObjectURL(csv);
+      link = document.createElement("a");
+      link.href = url;
+      link.download = `after-hours-sessions-${localDateKey(new Date(now))}.csv`;
+      document.body.append(link);
+      link.click();
+      setNotice(`Exported ${sessions.length} saved focus ${sessions.length === 1 ? "session" : "sessions"}.`);
+    } catch { setNotice("Your sessions could not be exported. Please try again."); }
+    finally {
+      link?.remove();
+      // Let the browser start the download before releasing the object URL.
+      if (url) { const downloadUrl = url; window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000); }
+    }
+  }
+
   async function toggleAudio() {
     setAudioBusy(true);
     try {
@@ -125,7 +154,7 @@ export default function Home() {
     <header className="header">
       <a href="/" className="brand" aria-label="After Hours home"><span className="brand-mark"><Moon size={22}/></span><span>after hours<span className="brand-period">.</span></span></a>
       <span className="header-note">A LITTLE SPACE TO FOCUS</span>
-      <div className="header-actions"><button className="history-button" aria-label="Your sessions" onClick={() => setModal("history")}><History size={17}/><span>Your sessions</span>{sessions.length > 0 && <span className="count">{sessions.length}</span>}</button><span className="header-divider"/><button className="icon-button" onClick={toggleFullscreen} aria-label={fullscreen ? "Exit full screen" : "Enter full screen"}>{fullscreen ? <Minimize2 size={19}/> : <Maximize2 size={19}/>}</button></div>
+      <div className="header-actions"><button className="history-button" aria-label="Your sessions" disabled={!ready} onClick={() => setModal("history")}><History size={17}/><span>Your sessions</span>{sessions.length > 0 && <span className="count">{sessions.length}</span>}</button><span className="header-divider"/><button className="icon-button" onClick={toggleFullscreen} aria-label={fullscreen ? "Exit full screen" : "Enter full screen"}>{fullscreen ? <Minimize2 size={19}/> : <Maximize2 size={19}/>}</button></div>
     </header>
 
     <section className="workspace" aria-label="Focus room">
@@ -150,11 +179,12 @@ export default function Home() {
 
     <footer className="footer"><div className="sound-section"><button className={`sound-toggle ${audioOn ? "sound-on" : ""}`} disabled={audioBusy} onClick={toggleAudio} aria-label={audioOn ? "Mute ambience" : "Enable ambience"} aria-pressed={audioOn}>{audioOn ? <Volume2 size={20}/> : <VolumeX size={20}/>}</button><div className="sound-title"><span>SET THE MOOD</span><small>{audioOn ? "Your evening soundtrack" : "Sound is off. Settle in."}</small></div><div className="sound-mixer">{channels.map(c => <label className="sound-channel" key={c.id}><span><c.icon size={15}/>{c.label}</span><input type="range" min="0" max="100" value={volumes[c.id]} onChange={e=>setVolumes(v=>({...v,[c.id]:Number(e.target.value)}))} aria-label={`${c.label} volume`} style={{"--volume": `${volumes[c.id]}%`} as React.CSSProperties}/></label>)}</div></div><div className="footer-right"><button className="motion-button" aria-pressed={motion} onClick={() => setMotion(!motion)}>Motion<span className={`toggle-track ${motion ? "on" : ""}`}><i/></span></button><span className="headphones-note"><Headphones size={15}/>Better with headphones</span></div></footer>
     <div className="bottom-line"><span>LESS NOISE. MORE YOU.</span><span>Made for the hours that are yours.</span><span suppressHydrationWarning>{ready ? new Date(now).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",hour12:false}) : "—:—"} <span className="local-time">LOCAL TIME</span></span></div>
-    {notice && <div className="notice" role="status"><span>{notice}</span><button onClick={()=>setNotice("")} aria-label="Dismiss message"><X size={16}/></button></div>}
+    {notice && !modal && <div className="notice" role="status"><span>{notice}</span><button onClick={()=>setNotice("")} aria-label="Dismiss message"><X size={16}/></button></div>}
     <span className="sr-only" aria-live="polite">{running ? "Session running" : started ? "Session paused" : "Ready when you are"}</span>
 
-    <dialog ref={dialog} className="modal" onCancel={()=>setModal(null)} onClose={()=>setModal(null)} onClick={event=>{ if(event.target===event.currentTarget) { const rect=event.currentTarget.getBoundingClientRect(); if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom) setModal(null); } }} aria-labelledby="modal-title"><button className="modal-close icon-button" onClick={()=>setModal(null)} aria-label="Close dialog"><X size={21}/></button>
-      {modal === "recap" && recap ? <div className="recap"><span className="recap-icon"><Moon size={29}/></span><p className="eyebrow">A LITTLE PROGRESS, MADE.</p><h2 id="modal-title">That time was yours.</h2><p className="recap-goal">{recap.goal}</p><div className="recap-stats"><strong>{formatTime(recap.seconds)}<span>time focused</span></strong><strong>{recap.room}<span>your little elsewhere</span></strong></div><p className="recap-note">{recap.completed ? "You stayed with it. Let that be enough for a moment." : "A small step still counts. Your session has been saved."}</p><button className="start-button" onClick={()=>{setTimer(freshTimer(5,"break"));setModal(null);}}><Coffee size={17}/>Take a breath</button><button className="text-button" onClick={()=>setModal(null)}>Stay a little longer</button></div> : <div><p className="eyebrow">THE SMALL STEPS ADD UP</p><h2 id="modal-title">Your time, well spent.</h2><p className="history-intro">Your last 100 focus sessions, saved in this browser.</p>{sessions.length ? <ul className="session-list">{sessions.map(s=><li key={s.id}><span className="session-check"><Check size={17}/></span><div><strong>{s.goal}</strong><small>{new Date(s.at).toLocaleDateString([], {day:"numeric",month:"short"})} · {s.room} · {s.completed ? "Completed" : "Finished early"}</small></div><span className="session-length">{formatTime(s.seconds)}</span></li>)}</ul> : <div className="empty-history"><Moon size={35}/><h3>Your first chapter starts here.</h3><p>Set an intention and start a session.<br/>We’ll keep a little record of your progress.</p><button className="start-button" onClick={()=>setModal(null)}>Find your focus <Sparkles size={17}/></button></div>}</div>}
+    <dialog ref={dialog} className={`modal ${modal === "history" ? "history-modal" : ""}`} onCancel={event=>{event.preventDefault();setModal(null);}} onClose={event=>{if(!event.currentTarget.open) setModal(null);}} onClick={event=>{ if(event.target===event.currentTarget) { const rect=event.currentTarget.getBoundingClientRect(); if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom) setModal(null); } }} aria-labelledby="modal-title"><button className="modal-close icon-button" onClick={()=>setModal(null)} aria-label="Close dialog"><X size={21}/></button>
+      {notice && modal && <div className="notice dialog-notice" role="status"><span>{notice}</span><button onClick={()=>setNotice("")} aria-label="Dismiss message"><X size={16}/></button></div>}
+      {modal === "recap" && recap ? <div className="recap"><span className="recap-icon"><Moon size={29}/></span><p className="eyebrow">A LITTLE PROGRESS, MADE.</p><h2 id="modal-title">That time was yours.</h2><p className="recap-goal">{recap.goal}</p><div className="recap-stats"><strong>{formatTime(recap.seconds)}<span>time focused</span></strong><strong>{recap.room}<span>your little elsewhere</span></strong></div><p className="recap-note">{recap.completed ? "You stayed with it. Let that be enough for a moment." : "A small step still counts. Your session has been saved."}</p><button className="start-button" onClick={()=>{setTimer(freshTimer(5,"break"));setModal(null);}}><Coffee size={17}/>Take a breath</button><button className="text-button" onClick={()=>setModal(null)}>Stay a little longer</button></div> : <div><p className="eyebrow">THE SMALL STEPS ADD UP</p><h2 id="modal-title">Your time, well spent.</h2><p className="history-intro">A little perspective on the space you’ve made.</p>{ready && modal === "history" && <FocusInsights sessions={sessions} now={now} dailyTarget={dailyTarget} onTargetChange={changeDailyTarget} onExport={exportSessions}/>}<h3 className="history-list-heading">Your saved sessions</h3><p className="insights-note">Your last 100 focus sessions, saved in this browser.</p>{sessions.length ? <ul className="session-list">{sessions.map(s=><li key={s.id}><span className="session-check"><Check size={17}/></span><div><strong>{s.goal}</strong><small>{new Date(s.at).toLocaleDateString([], {day:"numeric",month:"short"})} · {s.room} · {s.completed ? "Completed" : "Finished early"}</small></div><span className="session-length">{formatTime(s.seconds)}</span></li>)}</ul> : <div className="empty-history"><Moon size={35}/><h3>Your first chapter starts here.</h3><p>Set an intention and start a session.<br/>We’ll keep a little record of your progress.</p><button className="start-button" onClick={()=>setModal(null)}>Find your focus <Sparkles size={17}/></button></div>}</div>}
     </dialog>
   </main>;
 }

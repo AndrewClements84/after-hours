@@ -35,7 +35,11 @@ Do not reuse the owner's `.openai/hosting.json` project ID for a separate Sites 
 npm test
 npm run build
 npm run typecheck
+npx playwright install chromium
+npm run test:e2e
 ```
+
+Browser tests serve the production `out/` export on port 4173; run the build first. The suite checks behavior and saves review screenshots without pixel baselines.
 
 Describe the problem, resulting behavior, and checks performed. Include screenshots for visual changes and link a related issue when one exists. If you could not perform a check, state that plainly. CI must pass before a change is ready to merge.
 

@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   check:
-    name: Tests, production build, and types
+    name: Tests, production build, types, and browser workflows
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -28,3 +28,14 @@ jobs:
         run: npm run build
       - name: Check TypeScript
         run: npm run typecheck
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Check browser workflows
+        run: npm run test:e2e
+      - name: Upload browser results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-results
+          path: test-results/
+          retention-days: 7
