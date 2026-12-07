@@ -12,7 +12,7 @@ const sessions = [
   saved("older", "2026-11-30T09:00:00Z", 5400, false, '=HYPERLINK("https://example.com","café")\nNext step'),
 ];
 
-async function open(page: Page, state: Record<string, unknown> = {}) {
+async function open(page: Page, state: Record<string, unknown> = {}, showHistory = true) {
   await page.clock.install({ time: now });
   // Only initialize once per browser context, so reloads exercise real persistence.
   await page.addInitScript(data => {
@@ -23,7 +23,7 @@ async function open(page: Page, state: Record<string, unknown> = {}) {
   }, state);
   await page.goto("/");
   await expect(page.getByRole("button", { name: "Your sessions", exact: true })).toBeEnabled();
-  await page.getByRole("button", { name: "Your sessions", exact: true }).click();
+  if (showHistory) await page.getByRole("button", { name: "Your sessions", exact: true }).click();
 }
 
 test("legacy history shows a seven-day view, persists optional targets and downloads all sessions", async ({ page }, testInfo) => {
@@ -117,8 +117,7 @@ test("an open weekly view advances at local midnight and starts fresh target pro
 });
 
 test("completed focus and early finishes update insights while breaks do not add sessions", async ({ page }) => {
-  await open(page, { timer: { duration: 1500, remaining: 1, deadline: now.getTime() + 1000, mode: "focus" }, dailyTarget: 25, motion: false });
-  await page.keyboard.press("Escape");
+  await open(page, { timer: { duration: 1500, remaining: 1, deadline: now.getTime() + 1000, mode: "focus" }, dailyTarget: 25, motion: false }, false);
   await page.clock.runFor(1500);
   await page.clock.resume();
   const dialog = page.getByRole("dialog");
