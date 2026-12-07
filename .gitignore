@@ -9,3 +9,6 @@ next-env.d.ts
 .sites-runtime/
 .sites-cache/
 *.log
+
+playwright-report/
+test-results/

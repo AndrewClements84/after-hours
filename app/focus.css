@@ -1,0 +1,54 @@
+.history-modal{width:min(720px,calc(100vw - 32px))}
+.dialog-notice{position:static;transform:none;width:100%;margin:0 0 24px;padding:12px 14px;font-size:13px;box-shadow:none}
+.focus-insights{margin-top:28px}
+.focus-insights h3,.history-list-heading{font-size:17px;font-weight:500;letter-spacing:-.2px;margin:0}
+.week-heading{display:flex;justify-content:space-between;align-items:start;gap:16px}
+.week-heading h3{font-family:Georgia,serif;font-size:27px;font-weight:400}
+.week-heading p,.history-tools p{font-size:12px;color:#b2c3bf;line-height:1.6;margin:8px 0 0}
+.week-total{text-align:right;white-space:nowrap;font-family:'Manrope',sans-serif;font-size:27px;font-weight:400;letter-spacing:-.7px}
+.week-total span{display:block;color:#b2c3bf;font-family:'DM Sans',sans-serif;font-size:12px;letter-spacing:0;margin-top:8px}
+.week-chart{list-style:none;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;padding:0;margin:27px 0 18px}
+.week-chart li{min-width:0;display:flex;align-items:center;flex-direction:column;gap:10px;font-variant-numeric:tabular-nums}
+.day-value{color:#c1ceca;font-size:12px;white-space:nowrap}
+.day-track{display:flex;align-items:end;background:#c1cfbc0a;width:100%;max-width:48px;height:88px;border-radius:5px;overflow:hidden;border-bottom:1px solid #a9beb535}
+.day-track>span{display:block;width:100%;background:#9daea1;border-radius:5px 5px 0 0}
+[aria-current="date"] .day-track>span{background:var(--accent)}
+.day-label{font-size:12px;color:#b2c3bf}
+[aria-current="date"] .day-label{color:var(--accent)}
+.insights-note{font-size:12px;color:#b2c3bf;line-height:1.7;margin:12px 0 0}
+.daily-target{padding:23px 0;margin-top:22px;border-block:1px solid var(--line)}
+.target-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.target-heading>span{font-size:12px;color:#c1ceca}
+.target-copy{font-size:14px;color:#b2c3bf;line-height:1.7;margin:10px 0 18px}
+.target-progress{margin-bottom:18px}
+.target-progress>div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;line-height:1.6;margin-bottom:9px}
+.target-progress strong{font-weight:500;color:var(--accent)}
+.target-progress progress{display:block;appearance:none;border:0;border-radius:4px;overflow:hidden;width:100%;height:5px;background:#a8bcb52b;color:var(--accent)}
+.target-progress progress::-webkit-progress-bar{background:#a8bcb52b}
+.target-progress progress::-webkit-progress-value{background:var(--accent)}
+.target-progress progress::-moz-progress-bar{background:var(--accent)}
+.target-form{display:flex;align-items:end;flex-wrap:wrap;gap:12px}
+.target-form label{display:flex;flex-direction:column;gap:8px;font-size:12px;color:#d2d9cb}
+.target-form input{display:block;width:160px;min-height:42px;padding:8px 12px;border:1px solid #a5b6ae70;border-radius:6px;background:#0d1c24;color:var(--ink);font-size:16px}
+.secondary-button{min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 13px;border:1px solid #a5b6ae70;border-radius:6px;background:#263d43;color:var(--ink);font-size:13px;font-weight:500}
+.history-tools{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:24px 0}
+.history-list-heading{padding-top:24px;border-top:1px solid var(--line)}
+.history-list-heading+.insights-note{margin-bottom:20px}
+@media(max-width:640px){
+  .history-modal{padding:42px 20px 24px}
+  .history-modal h2{font-size:27px}
+  .week-heading{gap:10px}
+  .week-heading h3{font-size:25px}
+  .week-heading p{max-width:160px}
+  .week-total{font-size:23px}
+  .week-chart{gap:6px}
+  .day-value{font-size:10px}
+  .day-label{font-size:11px}
+  .day-track{height:76px}
+  .target-form{gap:10px}
+  .target-form label{width:100%}
+  .target-form input{width:100%}
+  .target-heading>span{font-size:11px}
+  .history-tools{gap:14px}
+  .history-tools .secondary-button{width:100%}
+}
