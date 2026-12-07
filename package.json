@@ -15,7 +15,14 @@
   "engines": {
     "node": ">=22.20.0"
   },
-  "keywords": ["focus", "pomodoro", "ambient-sound", "nextjs", "react", "typescript"],
+  "keywords": [
+    "focus",
+    "pomodoro",
+    "ambient-sound",
+    "nextjs",
+    "react",
+    "typescript"
+  ],
   "private": true,
   "type": "module",
   "scripts": {
@@ -25,15 +32,15 @@
     "test": "node --experimental-strip-types --test tests/timer.test.ts"
   },
   "dependencies": {
+    "lucide-react": "^0.468.0",
     "next": "16.5.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "lucide-react": "^0.468.0"
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "typescript": "^5.9.3",
-    "@types/node": "^22.19.0",
+    "@types/node": "^22.20.7",
     "@types/react": "^19.2.0",
-    "@types/react-dom": "^19.2.0"
+    "@types/react-dom": "^19.2.0",
+    "typescript": "^7.0.2"
   }
 }
